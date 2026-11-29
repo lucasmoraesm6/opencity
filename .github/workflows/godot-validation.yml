@@ -26,3 +26,5 @@ jobs:
         run: godot --headless --path . --quit-after 3
       - name: Boot main scene with mobile renderer
         run: godot --headless --path . --rendering-method mobile --quit-after 3
+      - name: Simulate Android touch interface
+        run: godot --headless --path . --rendering-method mobile --quit-after 3 -- --mobile-ui
