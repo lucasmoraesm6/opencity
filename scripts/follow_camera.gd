@@ -3,11 +3,11 @@ extends Camera3D
 ## currently controlling, pulling back further in a car than on foot.
 
 @export var mouse_sensitivity := 0.0032
-@export var foot_distance := 5.0
+@export var foot_distance := 3.6
 @export var car_distance := 9.0
-@export var foot_height := 1.6
+@export var foot_height := 1.05
 @export var car_height := 3.4
-@export var follow_speed := 9.0
+@export var follow_speed := 13.0
 @export var min_pitch := -1.1
 @export var max_pitch := 0.5
 
