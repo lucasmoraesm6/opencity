@@ -1,28 +1,37 @@
 ; Engine configuration file.
-; Open this project by pointing Godot at this folder.
-
+; PROJECT HORIZON - mobile-first open-world driving prototype.
 config_version=5
 
 [application]
-
-config/name="OpenCity"
-config/description="Open-world prototype. Everything here is placeholder - built to be replaced."
+config/name="PROJECT HORIZON"
+config/description="Open-world driving and exploration project."
 run/main_scene="res://scenes/world.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]
-
 DevCapture="*res://scripts/dev_capture.gd"
+MobileControls="*res://scripts/mobile_controls.gd"
 
 [display]
-
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[input]
+mobile_forward={"deadzone":0.5,"events":[]}
+mobile_reverse={"deadzone":0.5,"events":[]}
+mobile_left={"deadzone":0.5,"events":[]}
+mobile_right={"deadzone":0.5,"events":[]}
+mobile_boost={"deadzone":0.5,"events":[]}
+mobile_brake={"deadzone":0.5,"events":[]}
+mobile_interact={"deadzone":0.5,"events":[]}
+mobile_jump={"deadzone":0.5,"events":[]}
 
 [physics]
-
 3d/default_gravity=14.0
 
 [rendering]
-
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=2

@@ -1,0 +1,30 @@
+name: PROJECT HORIZON - Godot validation
+
+on:
+  push:
+    branches:
+      - project-horizon/mobile-mvp
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot 4.7.2
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+      - name: Import project and parse scripts
+        run: godot --headless --editor --path . --quit
+      - name: Boot main scene with desktop renderer
+        run: godot --headless --path . --quit-after 3
+      - name: Boot main scene with mobile renderer
+        run: godot --headless --path . --rendering-method mobile --quit-after 3
+      - name: Simulate Android touch interface
+        run: godot --headless --path . --rendering-method mobile --quit-after 3 -- --mobile-ui

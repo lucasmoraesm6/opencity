@@ -1,118 +1,79 @@
-# OpenCity
+# PROJECT HORIZON
 
-An open-world driving prototype built on **Godot 4.7**: everything open source,
-nothing depending on another game's assets. Walk, drive cars and a truck, fly a
-helicopter and hit stunt ramps in a procedurally built city with ambient
-traffic and pedestrians.
+**Protótipo de mundo aberto e direção para Android**, desenvolvido em Godot 4.7.2 a partir da base OpenCity.
 
-Open source (MIT), part of [github.com/webgl-games](https://github.com/webgl-games).
+O objetivo desta branch é transformar a base técnica em uma experiência móvel apresentável, com direção arcade, cidade procedural, tráfego, pedestres e controles por toque.
 
-| On foot | Driving | Flying |
-|---|---|---|
-| ![On foot](screenshots/walk.png) | ![Driving](screenshots/drive.png) | ![Flying](screenshots/fly.png) |
+## Versão de trabalho
 
-## Run it
+- **0.1.0 — Mobile MVP**
+- Branch de desenvolvimento: `project-horizon/mobile-mvp`
+- Renderização: Forward+ no desktop e Mobile em dispositivos móveis.
+- Exportação Android: APK ARM64 por GitHub Actions.
 
-Install [Godot 4.7](https://godotengine.org/download) (the standard build; no
-C#/.NET needed), then either open the Godot editor and import this folder, or
-run it from a terminal:
+## O que já existe
 
-```
-godot --path .
-```
+- Cidade procedural de 7 × 7 blocos.
+- Carro dirigível, caminhão e helicóptero.
+- Tráfego ambiente e pedestres.
+- Rampas para saltos e áreas de aceleração.
+- Câmera em terceira pessoa com zoom dinâmico pela velocidade.
+- HUD com leitura de velocidade, modo atual e indicador de aceleração.
+- Carro com detalhes adicionais de para-choques, grade, vidros, retrovisores, maçanetas e rodas.
+- Luminárias e árvores agrupadas em MultiMeshes para reduzir chamadas de desenho.
+- Controles por toque para Android.
 
-On macOS the binary lives inside the app bundle:
-`/Applications/Godot.app/Contents/MacOS/Godot --path .`
+## Controles no Android
 
-The first launch imports the assets into `.godot/` (ignored by git), which
-takes a few seconds.
+O jogo detecta dispositivos móveis e mostra os controles na tela:
 
-**Controls**
-
-| Key | On foot | In car / truck | In helicopter |
-|---|---|---|---|
-| `WASD` | Move | Drive | Fly / turn |
-| `SHIFT` | Run | Boost | Descend |
-| `SPACE` | Jump | Brake | Climb |
-| `E` | Enter nearby vehicle | Get out | Get out |
-| `F` | Punch | — | — |
-| `MOUSE` | Look | Look | Look |
-| `R` | — | Respawn | — |
-| `ESC` | Release the mouse cursor | | |
-| `F12` | Screenshot to `screenshots/` | | |
-
-The helicopter sits on the glowing helipad at the far north end of the spawn
-road. Stunt ramps: two on the east-edge strip (traffic-free drag strip), one on
-the spawn road heading north.
-
-## What's here
-
-| File | What it does |
+| Controle | Ação |
 |---|---|
-| `scenes/world.tscn` | Main scene: sky, sun, city, player, car, camera, HUD, traffic, pedestrians |
-| `scenes/car.tscn`, `scenes/truck.tscn` | `VehicleBody3D` vehicles with four wheels and greybox bodies |
-| `scenes/player.tscn` | On-foot player using the Quaternius mannequin (see `CREDITS.md`) |
-| `scripts/game.gd` | Owns the on-foot / in-vehicle state, entering and leaving vehicles |
-| `scripts/player.gd` | Third-person on-foot controller: walk, run, jump, punch |
-| `scripts/car.gd` | Arcade driving: throttle, brake, boost, speed-tapered steering |
-| `scripts/heli.gd` | Arcade helicopter |
-| `scripts/city.gd` | Procedurally builds the city (roads, sidewalks, towers) |
-| `scripts/traffic.gd`, `scripts/traffic_car.gd` | Ambient traffic that keeps to its lane and turns at intersections |
-| `scripts/peds.gd`, `scripts/ped.gd` | Pedestrians walking sidewalk loops, diving clear of cars |
-| `scripts/parked_cars.gd` | Enterable parked cars, the truck and the helicopter |
-| `scripts/props.gd` | Street furniture (lamp posts) and the stunt ramps |
-| `scripts/follow_camera.gd` | Mouse-orbit third-person camera that follows whatever you control |
-| `scripts/chase_camera.gd` | Earlier chase camera, kept for reference (not used by the main scene) |
-| `scripts/hud.gd` | Speed readout and enter/exit prompt |
-| `scripts/dev_capture.gd` | F12 screenshots, plus the automated test modes below |
-| `scripts/tools/` | Small headless tools that print the character GLB's animations and materials |
-| `shaders/` | Building facades and road markings, drawn in shaders instead of textures |
+| Setas no lado esquerdo | Andar, dirigir e virar |
+| NITRO | Correr a pé, acelerar com nitro ou descer no helicóptero |
+| FREIO | Frear o veículo |
+| ENTRAR | Entrar ou sair do veículo próximo |
+| PULAR | Pular a pé ou subir com o helicóptero |
+| Arrastar no lado direito | Girar a câmera |
 
-## Verifying changes without watching
+## Controles no computador
 
-```
-# boot the game, screenshot one frame, quit
-godot --path . -- --shot
+| Tecla | Ação |
+|---|---|
+| WASD / setas | Mover, dirigir ou pilotar |
+| SHIFT | Correr / nitro / descer no helicóptero |
+| SPACE | Pular / frear / subir no helicóptero |
+| E | Entrar ou sair de veículo |
+| F | Soco |
+| Mouse | Girar a câmera |
+| R | Recuperar o carro |
+| ESC | Liberar o cursor |
 
-# run on foot for 5s, logging speed and position
-godot --path . -- --walk
+## Gerar o APK
 
-# get in the car, hold throttle 5s, log, screenshot, quit
-godot --path . -- --drive
+O workflow **PROJECT HORIZON - Android APK** compila um APK ARM64 e publica o arquivo como artefato do GitHub Actions.
 
-# same but holding SHIFT
-godot --path . -- --boost
+1. Abra a aba **Actions** do repositório.
+2. Selecione **PROJECT HORIZON - Android APK**.
+3. Abra a execução mais recente concluída com sucesso.
+4. Baixe o artefato **PROJECT-HORIZON-Android-APK**.
 
-# get in the helicopter, fly forward and climb
-godot --path . -- --fly
-```
+O APK gerado nesta etapa é uma compilação de desenvolvimento assinada com a chave debug. Não é uma versão de publicação na Play Store.
 
-These synthesise real key events rather than poking `engine_force` directly, so
-they exercise the same input path a player would: `--drive` even gets into the
-car through the normal `E` code path. Watch the printed coordinates: on a
-straight input the cross-axis should stay *pinned*. Drift there has caught two
-real bugs already. Each test saves its screenshot into `screenshots/`.
+## Validação automatizada
 
-## Things worth knowing
+O workflow **PROJECT HORIZON - Godot validation**:
+- importa o projeto e verifica os scripts;
+- inicia a cena principal no renderizador desktop;
+- inicia a cena principal no renderizador Mobile;
+- simula a inicialização da interface de toque.
 
-- **A positive `engine_force` pushes this chassis toward local +Z**, but the car
-  model faces −Z. `car.gd` negates the throttle to compensate (`FORWARD`).
-  This was measured, not assumed: if you rebuild the car scene, re-check it
-  with `--drive` and confirm the Z coordinate goes *negative*.
-- The city uses a **fixed RNG seed** (`city.gd`) so the layout is identical every
-  run while handling is being tuned. Change or remove the seed for variety.
-- Apart from the CC0 player mannequin, everything visible is placeholder
-  geometry. It exists so the driving feel and camera can be tuned before anyone
-  spends time on art.
+Esses testes automatizados não substituem o teste em um aparelho Android real.
 
-## Next steps
+## Estado do projeto
 
-- Mission / objective system
-- Day/night cycle (the lamp posts are already emissive)
-- Real art: Blender models, or CC0 asset packs (Kenney, Poly Haven)
-- Sound: engines, footsteps, city ambience
+Este é um protótipo em evolução, não um jogo AAA finalizado. Os sistemas centrais da base foram preservados enquanto a interface móvel, a apresentação visual e a compilação Android são aprimoradas em etapas.
 
-## Licence
+## Licença
 
-Code is MIT, see [`LICENSE`](LICENSE). Third-party assets and their licences
-are listed in [`CREDITS.md`](CREDITS.md).
+O código original da base OpenCity é MIT. Consulte `LICENSE` e `CREDITS.md` para os créditos e licenças dos recursos de terceiros.
