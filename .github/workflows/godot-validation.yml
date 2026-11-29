@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - project-horizon/mobile-mvp
+      - battle-royale/mobile-alpha
   pull_request:
     branches:
       - main
