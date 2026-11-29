@@ -7,7 +7,7 @@ extends CharacterBody3D
 @export var damage_per_shot := 7.0
 var health := 100.0
 var _attack_timer := 0.0
-var _player: CharacterBody3D
+var _player: Node3D
 
 func _ready() -> void:
 	add_to_group("br_enemy")
@@ -43,7 +43,7 @@ func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 
 func _physics_process(delta: float) -> void:
-	if _player == null or _player.health <= 0.0:
+	if _player == null or float(_player.get("health")) <= 0.0:
 		return
 	_attack_timer = maxf(_attack_timer - delta, 0.0)
 	var offset := _player.global_position - global_position
@@ -59,7 +59,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, 12.0 * delta)
 	if distance <= attack_range and _attack_timer <= 0.0:
 		_attack_timer = 1.35
-		_player.take_damage(damage_per_shot)
+		_player.call("take_damage", damage_per_shot)
 	if not is_on_floor():
 		velocity.y -= 14.0 * delta
 	move_and_slide()
