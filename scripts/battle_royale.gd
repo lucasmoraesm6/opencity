@@ -11,6 +11,7 @@ var _player: CharacterBody3D
 var _zone_damage_timer := 0.0
 
 func _ready() -> void:
+	add_to_group("battle_royale")
 	_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	_spawn_bots(14)
 
