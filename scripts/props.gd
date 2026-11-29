@@ -23,6 +23,7 @@ func _ready() -> void:
 	_head_mat.emission_energy_multiplier = 1.6
 
 	_build_lamps()
+	_build_trees()
 	_build_ramps()
 
 func _build_lamps() -> void:
@@ -55,6 +56,42 @@ func _build_lamps() -> void:
 	head_mesh.radial_segments = 10
 	head_mesh.rings = 5
 	_add_multimesh(head_mesh, _head_mat, head_transforms)
+
+
+func _build_trees() -> void:
+	var extent := GRID * BLOCK_SIZE
+	var trunk_transforms: Array[Transform3D] = []
+	var crown_transforms: Array[Transform3D] = []
+	for gx in GRID:
+		for gz in GRID:
+			var centre := Vector3(
+				-extent * 0.5 + gx * BLOCK_SIZE + BLOCK_SIZE * 0.5,
+				0.0,
+				-extent * 0.5 + gz * BLOCK_SIZE + BLOCK_SIZE * 0.5)
+			trunk_transforms.append(Transform3D(Basis.IDENTITY, centre + Vector3(0, 1.35, 0)))
+			crown_transforms.append(Transform3D(Basis.IDENTITY, centre + Vector3(0, 3.55, 0)))
+			crown_transforms.append(Transform3D(Basis.IDENTITY, centre + Vector3(0.78, 3.35, 0.28)))
+			crown_transforms.append(Transform3D(Basis.IDENTITY, centre + Vector3(-0.78, 3.35, -0.28)))
+
+	var trunk_material := StandardMaterial3D.new()
+	trunk_material.albedo_color = Color(0.24, 0.14, 0.08)
+	trunk_material.roughness = 0.95
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.22
+	trunk_mesh.bottom_radius = 0.32
+	trunk_mesh.height = 2.7
+	trunk_mesh.radial_segments = 8
+	_add_multimesh(trunk_mesh, trunk_material, trunk_transforms)
+
+	var crown_material := StandardMaterial3D.new()
+	crown_material.albedo_color = Color(0.12, 0.30, 0.17)
+	crown_material.roughness = 0.92
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.25
+	crown_mesh.height = 2.3
+	crown_mesh.radial_segments = 10
+	crown_mesh.rings = 6
+	_add_multimesh(crown_mesh, crown_material, crown_transforms)
 
 func _add_multimesh(mesh: Mesh, material: Material, transforms: Array[Transform3D]) -> void:
 	var batch := MultiMesh.new()
