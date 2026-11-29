@@ -1,0 +1,26 @@
+name: PROJECT HORIZON - Godot validation
+
+on:
+  push:
+    branches:
+      - project-horizon/mobile-mvp
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot 4.7
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7
+          use-dotnet: false
+          export-templates: true
+      - name: Import project and parse scripts
+        run: godot --headless --editor --path . --quit
+      - name: Boot main scene
+        run: godot --headless --path . --quit-after 3

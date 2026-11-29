@@ -17,6 +17,16 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
+[input]
+mobile_forward={"deadzone":0.5,"events":[]}
+mobile_reverse={"deadzone":0.5,"events":[]}
+mobile_left={"deadzone":0.5,"events":[]}
+mobile_right={"deadzone":0.5,"events":[]}
+mobile_boost={"deadzone":0.5,"events":[]}
+mobile_brake={"deadzone":0.5,"events":[]}
+mobile_interact={"deadzone":0.5,"events":[]}
+mobile_jump={"deadzone":0.5,"events":[]}
+
 [physics]
 3d/default_gravity=14.0
 

@@ -11,8 +11,15 @@ func _ready() -> void:
 	for vehicle in get_tree().get_nodes_in_group("vehicle"):
 		vehicle.active = false
 
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("mobile_interact"):
+		if driving != null:
+			exit_vehicle()
+		else:
+			enter_nearest_vehicle()
+
 func _unhandled_input(event: InputEvent) -> void:
-	if (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E) or Input.is_action_just_pressed("mobile_interact"):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
 		if driving != null:
 			exit_vehicle()
 		else:
