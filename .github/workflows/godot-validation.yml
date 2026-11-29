@@ -17,9 +17,9 @@ jobs:
       - name: Install Godot 4.7
         uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.7
+          version: 4.7.0
           use-dotnet: false
-          export-templates: true
+          include-templates: true
       - name: Import project and parse scripts
         run: godot --headless --editor --path . --quit
       - name: Boot main scene
