@@ -50,8 +50,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var in_car := _game != null and _game.driving != null
-	var distance := car_distance if in_car else foot_distance
-	var height := car_height if in_car else foot_height
+	var aiming := Input.is_action_pressed("mobile_aim") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	var distance := car_distance if in_car else (2.35 if aiming else foot_distance)
+	var height := car_height if in_car else (0.72 if aiming else foot_height)
 
 	# Spherical orbit around the target.
 	var offset := Vector3(
@@ -68,7 +69,7 @@ func _physics_process(delta: float) -> void:
 		look_at(focus, Vector3.UP)
 
 	# Widen the lens as speed climbs - cheap and very effective sense of speed.
-	var target_fov := 72.0
+	var target_fov := 58.0 if aiming else 72.0
 	if in_car:
 		target_fov += clampf((_game.driving.get_speed_kmh() - 50.0) * 0.14, 0.0, 22.0)
 	fov = lerpf(fov, target_fov, clampf(3.0 * delta, 0.0, 1.0))
