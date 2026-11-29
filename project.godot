@@ -31,4 +31,6 @@ mobile_jump={"deadzone":0.5,"events":[]}
 3d/default_gravity=14.0
 
 [rendering]
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
 anti_aliasing/quality/msaa_3d=2
