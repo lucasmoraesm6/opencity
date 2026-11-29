@@ -26,6 +26,8 @@ mobile_boost={"deadzone":0.5,"events":[]}
 mobile_brake={"deadzone":0.5,"events":[]}
 mobile_interact={"deadzone":0.5,"events":[]}
 mobile_jump={"deadzone":0.5,"events":[]}
+mobile_fire={"deadzone":0.5,"events":[]}
+mobile_aim={"deadzone":0.5,"events":[]}
 
 [physics]
 3d/default_gravity=14.0

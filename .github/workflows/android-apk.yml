@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - project-horizon/mobile-mvp
+      - battle-royale/mobile-alpha
   workflow_dispatch:
 
 jobs:

@@ -1,17 +1,13 @@
 extends CanvasLayer
-## Touch interface for PROJECT HORIZON. Desktop controls remain available.
+## Mobile Battle Royale touch controls. Drag the right side to look; hold FIRE to shoot.
 
 const ACTIONS := {
-	"UP": "mobile_forward",
-	"DOWN": "mobile_reverse",
-	"LEFT": "mobile_left",
-	"RIGHT": "mobile_right",
-	"BOOST": "mobile_boost",
-	"BRAKE": "mobile_brake",
-	"ENTER": "mobile_interact",
-	"JUMP": "mobile_jump"
+	"UP": "mobile_forward", "DOWN": "mobile_reverse",
+	"LEFT": "mobile_left", "RIGHT": "mobile_right",
+	"RUN": "mobile_boost", "JUMP": "mobile_jump",
+	"FIRE": "mobile_fire", "AIM": "mobile_aim",
+	"ENTER": "mobile_interact"
 }
-
 var _touch_enabled := false
 
 func _ready() -> void:
@@ -19,14 +15,15 @@ func _ready() -> void:
 	if not _touch_enabled:
 		return
 	layer = 20
-	_build_button("▲", "UP", Vector2(0.045, 0.70), Vector2(66, 66))
-	_build_button("▼", "DOWN", Vector2(0.045, 0.86), Vector2(66, 66))
-	_build_button("◀", "LEFT", Vector2(0.005, 0.86), Vector2(66, 66))
-	_build_button("▶", "RIGHT", Vector2(0.085, 0.86), Vector2(66, 66))
-	_build_button("NITRO", "BOOST", Vector2(0.86, 0.72), Vector2(104, 58))
-	_build_button("FREIO", "BRAKE", Vector2(0.86, 0.86), Vector2(104, 58))
-	_build_button("ENTRAR", "ENTER", Vector2(0.72, 0.86), Vector2(100, 58))
-	_build_button("PULAR", "JUMP", Vector2(0.72, 0.72), Vector2(100, 58))
+	_build_button("▲", "UP", Vector2(0.045, 0.69), Vector2(58, 58))
+	_build_button("▼", "DOWN", Vector2(0.045, 0.85), Vector2(58, 58))
+	_build_button("◀", "LEFT", Vector2(0.005, 0.85), Vector2(58, 58))
+	_build_button("▶", "RIGHT", Vector2(0.085, 0.85), Vector2(58, 58))
+	_build_button("CORRER", "RUN", Vector2(0.15, 0.87), Vector2(86, 48))
+	_build_button("PULAR", "JUMP", Vector2(0.78, 0.83), Vector2(82, 52))
+	_build_button("MIRAR", "AIM", Vector2(0.78, 0.69), Vector2(82, 52))
+	_build_button("ATIRAR", "FIRE", Vector2(0.88, 0.80), Vector2(92, 64))
+	_build_button("ENTRAR", "ENTER", Vector2(0.67, 0.88), Vector2(82, 48))
 
 func _build_button(caption: String, key: String, anchor: Vector2, button_size: Vector2) -> void:
 	var button := Button.new()
@@ -35,24 +32,19 @@ func _build_button(caption: String, key: String, anchor: Vector2, button_size: V
 	button.anchor_top = anchor.y
 	button.anchor_right = anchor.x
 	button.anchor_bottom = anchor.y
-	button.offset_left = 0
-	button.offset_top = 0
 	button.offset_right = button_size.x
 	button.offset_bottom = button_size.y
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 17)
-	button.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-	button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color.WHITE)
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.055, 0.075, 0.12, 0.78)
-	normal.border_color = Color(0.42, 0.68, 1.0, 0.95)
+	normal.bg_color = Color(0.035, 0.055, 0.085, 0.78)
+	normal.border_color = Color(0.35, 0.68, 0.92, 0.9)
 	normal.set_border_width_all(2)
-	normal.set_corner_radius_all(14)
-	normal.content_margin_left = 5
-	normal.content_margin_right = 5
+	normal.set_corner_radius_all(16)
 	button.add_theme_stylebox_override("normal", normal)
 	var pressed := normal.duplicate()
-	pressed.bg_color = Color(0.12, 0.35, 0.62, 0.95)
+	pressed.bg_color = Color(0.12, 0.38, 0.58, 0.96)
 	button.add_theme_stylebox_override("pressed", pressed)
 	var action: String = ACTIONS[key]
 	button.button_down.connect(func(): Input.action_press(action))
@@ -63,9 +55,8 @@ func _build_button(caption: String, key: String, anchor: Vector2, button_size: V
 func _input(event: InputEvent) -> void:
 	if not _touch_enabled:
 		return
-	if event is InputEventScreenDrag and event.position.x > get_viewport().get_visible_rect().size.x * 0.48:
-		var viewport_size := get_viewport().get_visible_rect().size
+	if event is InputEventScreenDrag and event.position.x > get_viewport().get_visible_rect().size.x * 0.43:
 		var camera := get_viewport().get_camera_3d()
 		if camera != null and "yaw" in camera:
-			camera.yaw -= event.relative.x * 0.004
-			camera._pitch = clampf(camera._pitch - event.relative.y * 0.004, camera.min_pitch, camera.max_pitch)
+			camera.yaw -= event.relative.x * 0.0032
+			camera._pitch = clampf(camera._pitch - event.relative.y * 0.0032, camera.min_pitch, camera.max_pitch)

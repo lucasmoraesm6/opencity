@@ -1,12 +1,21 @@
 extends CharacterBody3D
-## Third-person controller with keyboard and touch input.
-@export var walk_speed := 4.2
-@export var run_speed := 8.5
-@export var jump_velocity := 5.5
-@export var acceleration := 14.0
-@export var air_control := 3.0
-@export var turn_speed := 12.0
+## Mobile-first third-person Battle Royale player controller.
+
+@export var walk_speed := 5.2
+@export var run_speed := 8.0
+@export var jump_velocity := 5.2
+@export var acceleration := 18.0
+@export var turn_speed := 14.0
+@export var max_health := 100.0
+@export var fire_rate := 0.22
+@export var weapon_damage := 28.0
+@export var weapon_range := 125.0
+
+var health := 100.0
+var ammo := 30
+var reserve_ammo := 120
 var running := false
+var _fire_timer := 0.0
 var _punch_cooldown := 0.0
 @onready var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 14.0)
 @onready var _anim: AnimationPlayer = $Model/AnimationPlayer
@@ -14,6 +23,7 @@ const LOOPED_ANIMS := ["Idle", "Walk", "Jog_Fwd", "Sprint"]
 
 func _ready() -> void:
 	add_to_group("player")
+	health = max_health
 	for name in LOOPED_ANIMS:
 		var anim := _anim.get_animation(name)
 		if anim:
@@ -27,17 +37,16 @@ func _dress() -> void:
 	if mesh == null:
 		return
 	var main: StandardMaterial3D = mesh.mesh.surface_get_material(0).duplicate()
-	main.albedo_color = Color(0.30, 0.36, 0.44)
-	main.metallic = 0.0
-	main.roughness = 0.85
+	main.albedo_color = Color(0.16, 0.22, 0.30)
+	main.roughness = 0.82
 	mesh.set_surface_override_material(0, main)
 	var joints: StandardMaterial3D = mesh.mesh.surface_get_material(1).duplicate()
-	joints.albedo_color = Color(0.15, 0.16, 0.18)
-	joints.metallic = 0.0
+	joints.albedo_color = Color(0.07, 0.08, 0.10)
 	joints.roughness = 0.9
 	mesh.set_surface_override_material(1, joints)
 
 func _physics_process(delta: float) -> void:
+	_fire_timer = maxf(_fire_timer - delta, 0.0)
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	elif Input.is_key_pressed(KEY_SPACE) or Input.is_action_just_pressed("mobile_jump"):
@@ -53,51 +62,61 @@ func _physics_process(delta: float) -> void:
 		input.x -= 1.0
 	input = input.limit_length(1.0)
 	running = Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("mobile_boost")
-	var speed := run_speed if running else walk_speed
 	var direction := _camera_relative(input)
+	var speed := run_speed if running else walk_speed
 	var target := direction * speed
-	var rate := acceleration if is_on_floor() else air_control
-	velocity.x = move_toward(velocity.x, target.x, rate * delta * speed)
-	velocity.z = move_toward(velocity.z, target.z, rate * delta * speed)
+	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
+	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
 	if direction.length_squared() > 0.01:
-		var wanted := atan2(direction.x, direction.z)
-		rotation.y = lerp_angle(rotation.y, wanted, turn_speed * delta)
+		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), turn_speed * delta)
+	if Input.is_action_pressed("mobile_fire") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_key_pressed(KEY_F):
+		_fire()
 	_punch_cooldown = maxf(_punch_cooldown - delta, 0.0)
-	if Input.is_key_pressed(KEY_F) and _punch_cooldown == 0.0:
-		_punch_cooldown = 0.6
-		_punch()
-		_anim.play("Punch_Jab", 0.1)
 	move_and_slide()
 	_update_animation()
 
-func _update_animation() -> void:
-	if _anim.current_animation.begins_with("Punch") and _anim.is_playing():
+func _fire() -> void:
+	if _fire_timer > 0.0 or ammo <= 0 or health <= 0.0:
 		return
-	var target: String
-	if not is_on_floor():
-		target = "Jump"
-	else:
-		var speed := get_speed_kmh() / 3.6
-		if speed < 0.3:
-			target = "Idle"
-		elif speed < walk_speed + 0.4:
-			target = "Walk"
-		elif running:
-			target = "Sprint"
-		else:
-			target = "Jog_Fwd"
-	if _anim.current_animation != target:
-		_anim.play(target, 0.2)
+	_fire_timer = fire_rate
+	ammo -= 1
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var origin := camera.global_position
+	var direction := -camera.global_transform.basis.z
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * weapon_range)
+	query.exclude = [get_rid()]
+	query.collision_mask = 2
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var target: Object = hit.get("collider")
+		if target != null and target.has_method("take_damage"):
+			target.take_damage(weapon_damage)
 
-func _punch() -> void:
-	var forward := global_transform.basis.z
-	for ped in get_tree().get_nodes_in_group("ped"):
-		var to: Vector3 = ped.global_position - global_position
-		if to.length() < 2.0 and to.normalized().dot(forward) > 0.2:
-			ped.knock(randf_range(1.5, 3.0))
+func take_damage(amount: float) -> void:
+	health = maxf(health - amount, 0.0)
+	if health <= 0.0:
+		set_physics_process(false)
+		visible = false
+
+func add_ammo(amount: int) -> void:
+	reserve_ammo += amount
+
+func _update_animation() -> void:
+	if not is_on_floor():
+		if _anim.current_animation != "Jump":
+			_anim.play("Jump", 0.15)
+		return
+	var target := "Idle"
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed > 0.35:
+		target = "Sprint" if running else "Jog_Fwd"
+	if _anim.current_animation != target:
+		_anim.play(target, 0.18)
 
 func _camera_relative(input: Vector2) -> Vector3:
-	if is_zero_approx(input.length()):
+	if input.is_zero_approx():
 		return Vector3.ZERO
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
