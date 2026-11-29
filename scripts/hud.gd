@@ -80,8 +80,8 @@ func _process(_delta: float) -> void:
 	if _game == null or _game.player == null:
 		return
 	var p: Node = _game.player
-	_health.text = "VIDA  %03d" % roundi(p.health)
-	_ammo.text = "%02d  /  %03d" % [p.ammo, p.reserve_ammo]
+	_health.text = "VIDA  %03d" % roundi(float(p.get("health")))
+	_ammo.text = "%02d  /  %03d" % [int(p.get("ammo")), int(p.get("reserve_ammo"))]
 	if _battle != null:
 		_remaining.text = "%02d RESTANTES" % _battle.get_alive_count()
 		var t: int = _battle.get_zone_time()
